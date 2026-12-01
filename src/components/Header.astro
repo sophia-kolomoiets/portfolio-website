@@ -4,44 +4,92 @@ const path = Astro.url.pathname.replace(/\.html$/, '');
 const links = [
   { href: '/#work', label: 'Work' },
   { href: '/about', label: 'About' },
+  { href: site.resume, label: 'Resume', external: true },
 ];
 ---
 <header class="header">
-  <div class="wrap bar">
-    <a href="/" class="logo" aria-label="Sofiia Kolomoiets, home">
-      <span class="mark" aria-hidden="true">SK</span>
-    </a>
-    <nav aria-label="Main">
+  <nav class="pill" aria-label="Main">
+    <a href="/" class="logo" aria-label="Sofiia Kolomoiets, home">sk.</a>
+    <div class="links">
       {links.map((l) => (
-        <a href={l.href} class="nav-link" aria-current={path === l.href ? 'page' : undefined}>{l.label}</a>
+        <a
+          href={l.href}
+          class="link"
+          aria-current={path === l.href ? 'page' : undefined}
+          {...(l.external ? { target: '_blank', rel: 'noopener' } : {})}
+        >{l.label}</a>
       ))}
-      <a href={site.resume} class="nav-link" target="_blank" rel="noopener">Resume</a>
-      <a href={`mailto:${site.email}`} class="btn small">Get in touch</a>
-    </nav>
-  </div>
+    </div>
+    <a href={`mailto:${site.email}`} class="cta">Let's talk <span aria-hidden="true">↗</span></a>
+  </nav>
 </header>
 
 <style>
   .header {
-    position: sticky; top: 0; z-index: 50;
-    background: color-mix(in srgb, var(--bg) 85%, transparent);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    --berry: #d6336c;
+    --berry-on-dark: #ff5c93;
+    position: sticky;
+    top: max(16px, env(safe-area-inset-top, 0px));
+    z-index: 50;
+    display: flex;
+    justify-content: center;
+    padding: 16px 16px 0;
+    pointer-events: none;
   }
-  .bar { display: flex; align-items: center; justify-content: space-between; height: 72px; }
-  .logo { text-decoration: none; }
-  .mark {
-    display: inline-grid; place-items: center;
-    width: 40px; height: 40px; border-radius: 10px;
-    background: var(--text); color: var(--bg);
-    font-weight: 600; font-size: 0.95rem; letter-spacing: -0.02em;
+  .pill {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: clamp(4px, 1.5vw, 12px);
+    background: #121212;
+    color: #fff;
+    border-radius: 999px;
+    padding: 6px 6px 6px 22px;
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
+    max-width: 100%;
   }
-  nav { display: flex; align-items: center; gap: clamp(12px, 2.5vw, 32px); }
-  .nav-link { text-decoration: none; font-size: 0.95rem; color: var(--muted); }
-  .nav-link:hover, .nav-link[aria-current='page'] { color: var(--text); }
-  .btn.small { padding: 9px 18px; font-size: 0.9rem; }
-  @media (max-width: 520px) {
-    .nav-link[target] { display: none; }
-    .btn.small { padding: 8px 14px; }
+  .logo {
+    color: #fff;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 1.15rem;
+    letter-spacing: -0.04em;
+    margin-right: clamp(4px, 1.5vw, 14px);
+    transition: color .2s ease;
   }
+  .links { display: flex; gap: clamp(2px, 1vw, 8px); }
+  .link {
+    color: #fff;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.98rem;
+    padding: 10px clamp(8px, 1.6vw, 16px);
+    border-radius: 999px;
+    transition: color .2s ease;
+  }
+  .logo:hover, .link:hover, .link[aria-current='page'] { color: var(--berry-on-dark); }
+  .cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #fff;
+    color: #121212;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.98rem;
+    padding: 12px 22px;
+    border-radius: 999px;
+    white-space: nowrap;
+    transition: background-color .2s ease, color .2s ease;
+  }
+  .cta:hover { background: var(--berry); color: #fff; }
+  .cta span { transition: transform .2s ease; }
+  .cta:hover span { transform: translate(2px, -2px); }
+  @media (max-width: 480px) {
+    .pill { padding-left: 16px; }
+    .link { font-size: 0.9rem; padding: 8px 7px; }
+    .cta { font-size: 0.9rem; padding: 10px 14px; }
+    .logo { margin-right: 2px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .logo, .link, .cta, .cta span { transition: none; } }
 </style>
