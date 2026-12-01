@@ -1,0 +1,43 @@
+---
+import { site } from '../data/site';
+const year = new Date().getFullYear();
+---
+<section class="cta">
+  <div class="wrap cta-inner">
+    <h2>Let's create something <em class="serif">meaningful</em></h2>
+    <p class="muted">Whether you're hiring, have a project in mind, or simply want to connect, I'd love to hear from you.</p>
+    <div class="cta-actions">
+      <a class="btn" href={`mailto:${site.email}`}>Email me</a>
+      <a class="btn ghost" href={site.linkedin} target="_blank" rel="noopener">LinkedIn</a>
+    </div>
+  </div>
+</section>
+<footer class="footer">
+  <div class="wrap foot">
+    <div>
+      <p class="name">{site.name}</p>
+      <p class="muted">Creating simple experiences for complex products.</p>
+    </div>
+    <ul class="links">
+      <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+      <li><a href={site.linkedin} target="_blank" rel="noopener">LinkedIn</a></li>
+      <li><a href={site.behance} target="_blank" rel="noopener">Behance</a></li>
+      <li><a href={site.resume} target="_blank" rel="noopener">Resume</a></li>
+    </ul>
+  </div>
+  <div class="wrap legal muted">© {year} {site.name}</div>
+</footer>
+
+<style>
+  .cta { padding: clamp(64px, 9vw, 120px) 0; text-align: center; }
+  .cta-inner { display: grid; justify-items: center; gap: 20px; }
+  .cta p { max-width: 520px; }
+  .cta-actions { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  .footer { border-top: 1px solid var(--line); padding: 40px 0 32px; }
+  .foot { display: flex; justify-content: space-between; gap: 32px; flex-wrap: wrap; }
+  .name { font-weight: 600; }
+  .links { list-style: none; margin: 0; padding: 0; display: flex; gap: 24px; flex-wrap: wrap; }
+  .links a { text-decoration: none; color: var(--muted); }
+  .links a:hover { color: var(--text); }
+  .legal { font-size: 0.85rem; margin-top: 32px; }
+</style>

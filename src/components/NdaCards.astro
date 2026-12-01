@@ -1,0 +1,41 @@
+---
+const items = [
+  {
+    title: 'AI-Powered Healthcare Mobile App',
+    cover: '/img/nda-ai.png',
+    body: 'An AI-powered iOS app for medical professionals, built around a conversational experience. I designed the full app: onboarding, AI conversation flows, document and image uploads, history, profile and settings, AI feedback states, and a design system with light and dark mode.',
+    tags: ['End-to-end iOS design', 'AI conversational experience', 'Healthcare', 'Light & dark mode system'],
+  },
+  {
+    title: 'Therapy Management Platform',
+    cover: '/img/nda-therapy.png',
+    body: 'A mobile platform connecting therapy providers and patients through separate role-based experiences, covering communication, appointments, dashboards and therapy session flows tailored to each user type.',
+    tags: ['End-to-end iOS design', 'Role-based flows'],
+  },
+];
+---
+<div class="nda">
+  {items.map((i) => (
+    <article class="item">
+      <div class="media"><img src={i.cover} alt={`${i.title}, screens blurred under NDA`} width="536" height="424" loading="lazy" /></div>
+      <div class="text">
+        <p class="eyebrow">Under NDA</p>
+        <h3>{i.title}</h3>
+        <p class="muted">{i.body}</p>
+        <ul>{i.tags.map((t) => <li>{t}</li>)}</ul>
+        <p class="note">Happy to walk through this work in an interview.</p>
+      </div>
+    </article>
+  ))}
+</div>
+
+<style>
+  .nda { display: grid; gap: 24px; }
+  .item { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(20px, 4vw, 56px); align-items: center; background: var(--surface); border-radius: var(--radius); padding: clamp(16px, 2.5vw, 28px); }
+  .media { border-radius: var(--radius-sm); overflow: hidden; }
+  .text { display: grid; gap: 12px; }
+  ul { list-style: none; padding: 0; margin: 4px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  li { font-size: 0.85rem; padding: 6px 12px; border-radius: 999px; background: var(--surface-2); }
+  .note { font-size: 0.9rem; }
+  @media (max-width: 800px) { .item { grid-template-columns: 1fr; } }
+</style>

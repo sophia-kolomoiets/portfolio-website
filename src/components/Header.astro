@@ -1,0 +1,47 @@
+---
+import { site } from '../data/site';
+const path = Astro.url.pathname.replace(/\.html$/, '');
+const links = [
+  { href: '/work', label: 'Work' },
+  { href: '/about', label: 'About' },
+];
+---
+<header class="header">
+  <div class="wrap bar">
+    <a href="/" class="logo" aria-label="Sofiia Kolomoiets, home">
+      <span class="mark" aria-hidden="true">SK</span>
+    </a>
+    <nav aria-label="Main">
+      {links.map((l) => (
+        <a href={l.href} class="nav-link" aria-current={path === l.href ? 'page' : undefined}>{l.label}</a>
+      ))}
+      <a href={site.resume} class="nav-link" target="_blank" rel="noopener">Resume</a>
+      <a href={`mailto:${site.email}`} class="btn small">Get in touch</a>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .header {
+    position: sticky; top: 0; z-index: 50;
+    background: color-mix(in srgb, var(--bg) 85%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+  .bar { display: flex; align-items: center; justify-content: space-between; height: 72px; }
+  .logo { text-decoration: none; }
+  .mark {
+    display: inline-grid; place-items: center;
+    width: 40px; height: 40px; border-radius: 10px;
+    background: var(--text); color: var(--bg);
+    font-weight: 600; font-size: 0.95rem; letter-spacing: -0.02em;
+  }
+  nav { display: flex; align-items: center; gap: clamp(12px, 2.5vw, 32px); }
+  .nav-link { text-decoration: none; font-size: 0.95rem; color: var(--muted); }
+  .nav-link:hover, .nav-link[aria-current='page'] { color: var(--text); }
+  .btn.small { padding: 9px 18px; font-size: 0.9rem; }
+  @media (max-width: 520px) {
+    .nav-link[target] { display: none; }
+    .btn.small { padding: 8px 14px; }
+  }
+</style>

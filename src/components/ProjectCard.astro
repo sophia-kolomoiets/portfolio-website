@@ -1,0 +1,45 @@
+---
+interface Props {
+  href: string;
+  title: string;
+  tagline: string;
+  tags: string;
+  cover?: string;
+  external?: boolean;
+}
+const { href, title, tagline, tags, cover, external = false } = Astro.props;
+---
+<a class="card" href={href} {...(external ? { target: '_blank', rel: 'noopener' } : {})}>
+  <div class="media">
+    {cover
+      ? <img src={cover} alt={`${title}: ${tagline}`} width="536" height="424" loading="lazy" />
+      : <div class="placeholder" aria-hidden="true"><span>{title}</span></div>}
+  </div>
+  <div class="meta">
+    <div>
+      <h3>{title}{external && <span class="ext" aria-label="(opens Behance)"> ↗</span>}</h3>
+      <p class="muted">{tagline}</p>
+    </div>
+    <p class="tags">{tags}</p>
+  </div>
+</a>
+
+<style>
+  .card { display: grid; gap: 18px; text-decoration: none; }
+  .media { border-radius: var(--radius); overflow: hidden; background: var(--surface-2); aspect-ratio: 536 / 424; }
+  .media img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s ease; }
+  .card:hover .media img { transform: scale(1.03); }
+  .placeholder {
+    width: 100%; height: 100%; display: grid; place-items: center;
+    background: radial-gradient(120% 90% at 20% 10%, #ffd27a 0%, transparent 50%),
+                radial-gradient(100% 80% at 90% 80%, #ff6b6b 0%, transparent 55%),
+                linear-gradient(135deg, #8ecfcf, #3c8d93);
+  }
+  .placeholder span { background: var(--surface); padding: 14px 22px; border-radius: 14px; font-weight: 500; }
+  .meta { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+  .tags { font-size: 0.85rem; color: var(--muted); text-align: right; white-space: nowrap; }
+  @media (max-width: 600px) {
+    .meta { flex-direction: column; gap: 6px; }
+    .tags { text-align: left; white-space: normal; }
+  }
+</style>

@@ -1,0 +1,51 @@
+---
+import Base from '../layouts/Base.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import NdaCards from '../components/NdaCards.astro';
+import { getCollection } from 'astro:content';
+
+const all = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
+const main = all.filter((p) => p.id !== 'finance-dashboard');
+const learning = all.filter((p) => p.id === 'finance-dashboard');
+---
+<Base title="Work" description="Selected web and mobile product design projects by Sofiia Kolomoiets, from early research to polished UI.">
+  <section class="wrap intro">
+    <h1>Selected projects</h1>
+    <p class="muted">Web and mobile products I've designed, from early research to polished digital experiences.</p>
+  </section>
+
+  <section class="wrap grid" aria-label="Case studies">
+    {main.map((p) => (
+      <ProjectCard
+        href={p.data.externalUrl ?? `/${p.id}`}
+        external={!!p.data.externalUrl}
+        title={p.data.title}
+        tagline={p.data.tagline}
+        tags={p.data.tags}
+        cover={p.data.cover}
+      />
+    ))}
+  </section>
+
+  <section class="section wrap" aria-labelledby="nda">
+    <h2 id="nda" class="sub">Confidential projects</h2>
+    <NdaCards />
+  </section>
+
+  <section class="wrap" aria-labelledby="learning">
+    <h2 id="learning" class="sub">Workshops &amp; learning</h2>
+    <div class="grid">
+      {learning.map((p) => (
+        <ProjectCard href={`/${p.id}`} title={p.data.title} tagline={p.data.tagline} tags={p.data.tags} cover={p.data.cover} />
+      ))}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .intro { padding: clamp(56px, 8vw, 100px) var(--gutter) 48px; display: grid; gap: 16px; }
+  .intro p { max-width: 560px; font-size: 1.1rem; }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px 32px; }
+  .sub { margin-bottom: 32px; font-size: clamp(1.6rem, 3vw, 2.2rem); }
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+</style>
