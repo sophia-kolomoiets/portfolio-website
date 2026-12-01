@@ -4,9 +4,9 @@
 
 :root {
   /* Clean neutral palette: white, black ink, berry pink as the only accent */
-  --bg: #f4f4f5;
+  --bg: #ffffff;
   --surface: #ffffff;
-  --surface-2: #ececee;
+  --surface-2: #f4f4f5;
   --text: #121212;
   --muted: #6b6b70;
   --line: #e4e4e7;
