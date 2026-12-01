@@ -29,8 +29,7 @@ const { href, title, tagline, tags, cover, external = false, label } = Astro.pro
   .placeholder span { background: var(--surface); padding: 12px 20px; border-radius: 14px; font-weight: 500; }
   .pill { position: absolute; left: 12px; bottom: 12px; background: rgb(255 255 255 / 0.92); backdrop-filter: blur(8px); padding: 6px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 500; box-shadow: 0 1px 2px rgb(0 0 0 / 0.06); }
   .pill .muted { font-weight: 400; }
-  .line { display: flex; justify-content: space-between; gap: 16px; font-size: 0.95rem; padding: 0 4px; }
+  .line { display: grid; gap: 2px; font-size: 0.95rem; padding: 0 4px; }
   .t { color: var(--text); }
-  .tags { color: var(--muted); white-space: nowrap; }
-  @media (max-width: 600px) { .line { flex-direction: column; gap: 2px; } .tags { white-space: normal; } }
+  .tags { color: var(--muted); font-size: 0.88rem; }
 </style>

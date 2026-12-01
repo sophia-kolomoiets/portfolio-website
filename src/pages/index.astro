@@ -1,5 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Sidebar from '../components/Sidebar.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import NdaCards from '../components/NdaCards.astro';
 import Testimonial from '../components/Testimonial.astro';
@@ -11,55 +13,72 @@ const work = all.filter((p) => p.id !== 'finance-dashboard');
 const learning = all.filter((p) => p.id === 'finance-dashboard');
 const tools = ['Figma', 'Framer', 'Webflow', 'Maze', 'Jira', 'Claude'];
 ---
-<Base>
-  <section class="wrap hero">
-    <div class="hero-text">
-      <p class="status"><span class="dot" aria-hidden="true"></span>{site.status}</p>
-      <h1>Hi, I'm Sofiia.<br />I find the <span class="sweet">sweet spot</span> between people and products.</h1>
-      <p class="lead">Product designer for web and mobile, from research to polished UI. Most recently at Applefy, designing AI healthcare, therapy and fitness products.</p>
-      <div class="actions">
-        <a class="btn" href="#work">See my work</a>
+<Base bare>
+  <div class="shell">
+    <Sidebar current="home" />
+
+    <div class="head"><Header /></div>
+
+    <section class="intro" aria-labelledby="hi">
+      <figure class="photo">
+        <img src="/img/sofiia.png" alt="Portrait of Sofiia Kolomoiets" width="726" height="900" />
+        <figcaption>{site.location.replace('Based in ', '')} · <span data-clock>local time</span></figcaption>
+      </figure>
+      <div class="hello">
+        <p class="status"><span class="dot" aria-hidden="true"></span>{site.status}</p>
+        <h1 id="hi">Hi, I'm Sofiia. I find the <span class="sweet">sweet spot</span> between people and products.</h1>
+        <p class="lead">Product designer for web and mobile, from research to polished UI. Most recently at Applefy, designing AI healthcare, therapy and fitness products.</p>
+        <div class="actions">
+          <a class="btn" href="#work">See my work</a>
+          <a class="btn ghost" href="/about">More about me</a>
+        </div>
+      </div>
+    </section>
+
+    <aside class="panel" aria-label="At a glance">
+      <p class="k">At a glance</p>
+      <dl class="facts">
+        <div class="hero-num"><dt>Screens designed across four products</dt><dd>200+</dd></div>
+        <div><dt>Role</dt><dd>{site.role}</dd></div>
+        <div><dt>Based in</dt><dd>The Netherlands</dd></div>
+        <div><dt>Latest</dt><dd>UX/UI Designer, Applefy</dd></div>
+        <div><dt>Years</dt><dd>2025 – 2026</dd></div>
+        <div class="wide"><dt>Domains</dt><dd>AI healthcare, therapy, fitness, smart home</dd></div>
+        <div class="wide"><dt>Tools</dt><dd>{tools.join(', ')}</dd></div>
+      </dl>
+      <div class="p-actions">
+        <a class="btn" href={`mailto:${site.email}`}>Let's talk</a>
         <a class="btn ghost" href={site.resume} target="_blank" rel="noopener">Resume ↗</a>
       </div>
+    </aside>
+
+    <div class="body">
+      <section id="work" class="block" aria-labelledby="work-h">
+        <div class="bh"><h2 id="work-h">Selected work</h2><p class="muted">Pick one to open it as a workspace.</p></div>
+        <div class="grid">
+          {work.map((p) => (
+            <ProjectCard href={p.data.externalUrl ?? `/${p.id}`} external={!!p.data.externalUrl} title={p.data.title} tagline={p.data.tagline} tags={p.data.tags} cover={p.data.cover} />
+          ))}
+          {learning.map((p) => (
+            <ProjectCard href={`/${p.id}`} title={p.data.title} tagline={p.data.tagline} tags={p.data.tags} cover={p.data.cover} label="Learning" />
+          ))}
+        </div>
+      </section>
+
+      <section id="nda" class="block" aria-labelledby="nda-h">
+        <div class="bh"><h2 id="nda-h">Under NDA</h2><p class="muted">Two products from my time at Applefy. Screens are blurred; I'm happy to walk through them in an interview.</p></div>
+        <NdaCards />
+      </section>
+
+      <section class="block quote-block" aria-label="Recommendation">
+        <Testimonial />
+      </section>
+
+      <footer class="foot muted">
+        <a href={`mailto:${site.email}`}>{site.email}</a> · <a href={site.linkedin} target="_blank" rel="noopener">LinkedIn</a> · <a href={site.behance} target="_blank" rel="noopener">Behance</a>
+      </footer>
     </div>
-    <figure class="photo">
-      <img src="/img/sofiia.png" alt="Portrait of Sofiia Kolomoiets" width="726" height="900" />
-      <figcaption>{site.location.replace('Based in ', '')} · <span data-clock>local time</span></figcaption>
-    </figure>
-  </section>
-
-  <section id="work" class="wrap grid" aria-label="Case studies">
-    {work.map((p) => (
-      <ProjectCard
-        href={p.data.externalUrl ?? `/${p.id}`}
-        external={!!p.data.externalUrl}
-        title={p.data.title}
-        tagline={p.data.tagline}
-        tags={p.data.tags}
-        cover={p.data.cover}
-      />
-    ))}
-    {learning.map((p) => (
-      <ProjectCard href={`/${p.id}`} title={p.data.title} tagline={p.data.tagline} tags={p.data.tags} cover={p.data.cover} label="Learning" />
-    ))}
-  </section>
-
-  <section id="nda" class="section wrap" aria-labelledby="nda-h">
-    <div class="head">
-      <h2 id="nda-h">Under NDA</h2>
-      <p class="muted">Two products from my time at Applefy. Screens are blurred; I'm happy to walk through them in an interview.</p>
-    </div>
-    <NdaCards />
-  </section>
-
-  <section class="wrap" aria-label="Recommendation">
-    <Testimonial />
-  </section>
-
-  <section class="wrap toolsrow" aria-label="Tools">
-    <p class="muted">Tools I work with</p>
-    <ul>{tools.map((t) => <li>{t}</li>)}</ul>
-  </section>
+  </div>
 </Base>
 
 <script>
@@ -74,27 +93,53 @@ const tools = ['Figma', 'Framer', 'Webflow', 'Maze', 'Jira', 'Claude'];
 </script>
 
 <style>
-  .hero { padding-top: clamp(40px, 6vw, 88px); padding-bottom: clamp(48px, 6vw, 80px); display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr); gap: clamp(28px, 5vw, 72px); align-items: center; }
-  .hero-text { display: grid; gap: 22px; justify-items: start; }
-  h1 { font-size: clamp(2.3rem, 5vw, 4.1rem); line-height: 1.04; letter-spacing: -0.035em; font-weight: 700; }
-  .sweet { color: var(--berry); }
-  .lead { font-size: 1.12rem; max-width: 560px; color: var(--muted); }
-  .actions { display: flex; gap: 10px; flex-wrap: wrap; }
-  .status { display: inline-flex; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; font-size: 0.9rem; }
+  .shell { display: grid; grid-template-columns: 248px minmax(0, 1fr) 320px; grid-template-areas: 'side head head' 'side intro panel' 'side body panel'; grid-template-rows: auto auto 1fr; gap: 12px; padding: 12px; min-height: 100svh; align-items: start; }
+  .head { grid-area: head; position: sticky; top: 0; z-index: 50; margin-top: -16px; }
+  .head :global(.header) { position: static; }
+
+  .intro { grid-area: intro; display: grid; grid-template-columns: minmax(0, 210px) minmax(0, 1fr); gap: clamp(24px, 4vw, 48px); align-items: center; padding: clamp(24px, 4vw, 44px); border-radius: 24px; background: var(--surface); border: 1px solid var(--line); }
+  .photo { margin: 0; position: relative; }
+  .photo img { width: 100%; border-radius: 22px; transform: rotate(-2deg); box-shadow: 0 16px 32px rgb(43 26 20 / 0.14); }
+  .photo figcaption { position: absolute; right: -14px; bottom: 16px; background: var(--berry); color: #fff; font-size: 0.82rem; font-weight: 500; padding: 7px 12px; border-radius: 999px; transform: rotate(3deg); white-space: nowrap; }
+  .hello { display: grid; gap: 18px; justify-items: start; }
+  .status { display: inline-flex; align-items: center; gap: 8px; background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; font-size: 0.88rem; }
   .dot { flex-shrink: 0; width: 8px; height: 8px; border-radius: 50%; background: #1fa463; box-shadow: 0 0 0 3px #1fa46326; }
-  .photo { margin: 0; position: relative; justify-self: end; width: 100%; max-width: 380px; }
-  .photo img { width: 100%; border-radius: 28px; transform: rotate(2deg); box-shadow: 0 20px 40px rgb(43 26 20 / 0.14); }
-  .photo figcaption { position: absolute; left: -14px; bottom: 22px; background: var(--berry); color: #fff; font-size: 0.88rem; font-weight: 500; padding: 8px 14px; border-radius: 999px; transform: rotate(-3deg); white-space: nowrap; }
-  @media (max-width: 760px) {
-    .hero { grid-template-columns: 1fr; }
-    .photo { justify-self: start; max-width: 210px; order: -1; }
-    .photo figcaption { left: auto; right: -8px; }
+  h1 { font-size: clamp(1.9rem, 3.4vw, 3rem); line-height: 1.06; letter-spacing: -0.035em; font-weight: 700; max-width: 16ch; }
+  .sweet { color: var(--berry); }
+  .lead { font-size: 1.05rem; max-width: 520px; color: var(--muted); }
+  .actions, .p-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+  .panel { grid-area: panel; position: sticky; top: 12px; border-radius: 24px; background: var(--surface); border: 1px solid var(--line); padding: 24px; display: grid; gap: 18px; }
+  .k { font-size: 0.78rem; font-weight: 600; color: var(--berry); }
+  .facts { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .facts dt { font-size: 0.75rem; color: var(--muted); }
+  .facts dd { margin: 2px 0 0; font-size: 0.92rem; font-weight: 500; }
+  .wide { grid-column: 1 / -1; }
+  .hero-num { grid-column: 1 / -1; background: var(--berry-light); border-radius: 16px; padding: 16px; }
+  .hero-num dt, .hero-num dd { color: var(--berry-dark); }
+  .hero-num dd { font-size: 2rem; letter-spacing: -0.03em; }
+  .p-actions .btn { padding: 10px 16px; font-size: 0.9rem; }
+
+  .body { grid-area: body; display: grid; gap: 12px; min-width: 0; }
+  .block { border-radius: 24px; background: var(--surface); border: 1px solid var(--line); padding: clamp(20px, 3.5vw, 40px); }
+  .quote-block { padding: 0; overflow: hidden; }
+  .bh { display: grid; gap: 6px; margin-bottom: 24px; }
+  .bh h2 { font-size: clamp(1.4rem, 2.2vw, 1.8rem); letter-spacing: -0.02em; }
+  .bh p { max-width: 560px; }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 24px; }
+  .foot { padding: 20px 8px 28px; font-size: 0.9rem; }
+  .foot a { color: inherit; }
+
+  @media (max-width: 1180px) {
+    .shell { grid-template-columns: 220px minmax(0, 1fr); grid-template-areas: 'side head' 'side intro' 'side panel' 'side body'; grid-template-rows: auto; }
+    .panel { position: static; }
+    .facts { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
   }
-  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 44px 28px; border-top: 1px solid var(--line); padding-top: 32px; }
-  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
-  .head { display: grid; gap: 8px; margin-bottom: 28px; }
-  .head h2 { font-size: clamp(1.5rem, 2.6vw, 2rem); }
-  .head p { max-width: 560px; }
-  .toolsrow { padding-top: 56px; display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: center; }
-  .toolsrow ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 24px; font-weight: 500; }
+  @media (max-width: 820px) {
+    .shell { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'head' 'intro' 'panel' 'body'; padding: 8px; gap: 8px; }
+    .head { margin-top: 0; }
+    .intro { grid-template-columns: 1fr; }
+    .photo { max-width: 180px; }
+    .grid { grid-template-columns: 1fr; }
+  }
 </style>
