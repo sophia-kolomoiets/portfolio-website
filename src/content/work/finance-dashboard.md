@@ -11,7 +11,7 @@ stack: Figma, Claude
 problem: Did more money come in than went out, and where did it go? The account owner needs to see that at a glance, not do accounting.
 outcome: A dashboard where each card answers part of that question, with every design decision traced back to a finding in the data.
 keyNumber: "68"
-keyNumberLabel: months of real transactions analysed
+keyNumberLabel: Months of real transactions analysed
 ---
 
 ## Overview

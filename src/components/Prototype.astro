@@ -1,0 +1,78 @@
+---
+import type { Step } from '../data/prototypes';
+interface Props { caption: string; steps: Step[] }
+const { caption, steps } = Astro.props;
+---
+<div class="proto" data-proto>
+  <div class="stage">
+    <button class="phone" type="button" aria-label="Show next step" data-next>
+      {steps.map((s, i) => (
+        <img src={s.img} alt={s.alt} width="428" height="865" loading={i === 0 ? 'eager' : 'lazy'} class:list={[{ on: i === 0 }]} data-shot={i} />
+      ))}
+    </button>
+    <div class="note" aria-live="polite">
+      <p class="cap">{caption}</p>
+      {steps.map((s, i) => (
+        <div class:list={['step-text', { on: i === 0 }]} data-text={i}>
+          <h3>{s.title}</h3>
+          <p>{s.text}</p>
+        </div>
+      ))}
+      <p class="hint">Tap the phone or pick a step</p>
+    </div>
+  </div>
+  <div class="steps" role="tablist" aria-label="Prototype steps">
+    {steps.map((s, i) => (
+      <button type="button" role="tab" aria-selected={i === 0 ? 'true' : 'false'} data-go={i}>
+        <span class="n">{i + 1}</span>{s.label}
+      </button>
+    ))}
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-proto]').forEach((root) => {
+    const shots = [...root.querySelectorAll<HTMLElement>('[data-shot]')];
+    const texts = [...root.querySelectorAll<HTMLElement>('[data-text]')];
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-go]')];
+    let i = 0;
+    const show = (n: number) => {
+      i = (n + shots.length) % shots.length;
+      shots.forEach((el, k) => el.classList.toggle('on', k === i));
+      texts.forEach((el, k) => el.classList.toggle('on', k === i));
+      tabs.forEach((el, k) => el.setAttribute('aria-selected', String(k === i)));
+    };
+    root.querySelector('[data-next]')?.addEventListener('click', () => show(i + 1));
+    tabs.forEach((t, k) => t.addEventListener('click', () => show(k)));
+    root.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') show(i + 1);
+      if (e.key === 'ArrowLeft') show(i - 1);
+    });
+  });
+</script>
+
+<style>
+  .proto { display: grid; gap: 20px; height: 100%; }
+  .stage { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(20px, 4vw, 56px); align-items: center; justify-content: center; }
+  .phone { position: relative; width: clamp(210px, 22vw, 300px); aspect-ratio: 428 / 865; padding: 0; border: 0; background: none; cursor: pointer; filter: drop-shadow(0 24px 40px rgb(20 30 40 / 0.25)); }
+  .phone img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 15% / 7.4%; opacity: 0; transform: translateY(8px); transition: opacity .35s ease, transform .35s ease; }
+  .phone img.on { opacity: 1; transform: none; }
+  .note { max-width: 300px; display: grid; gap: 10px; }
+  .cap { font-size: 0.8rem; color: var(--ink-on-glow-muted); }
+  .step-text { display: none; }
+  .step-text.on { display: grid; gap: 8px; }
+  .step-text h3 { font-size: 1.25rem; color: var(--ink-on-glow); }
+  .step-text p { color: var(--ink-on-glow-muted); }
+  .hint { font-size: 0.8rem; color: var(--ink-on-glow-muted); }
+  .steps { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; background: rgb(255 255 255 / 0.7); backdrop-filter: blur(10px); padding: 5px; border-radius: 999px; width: fit-content; margin: 0 auto; }
+  .steps button { display: inline-flex; align-items: center; gap: 8px; border: 0; background: transparent; padding: 8px 14px; border-radius: 999px; font: inherit; font-size: 0.88rem; color: var(--muted); cursor: pointer; min-height: 36px; }
+  .steps button[aria-selected='true'] { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgb(0 0 0 / 0.08); }
+  .n { font-size: 0.75rem; width: 18px; height: 18px; border-radius: 50%; display: inline-grid; place-items: center; background: var(--surface-2); }
+  @media (max-width: 640px) {
+    .steps { flex-wrap: nowrap; }
+    .steps button { padding: 8px 10px; gap: 6px; }
+    .stage { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+    .note { justify-items: center; }
+  }
+  @media (prefers-reduced-motion: reduce) { .phone img { transition: none; } }
+</style>

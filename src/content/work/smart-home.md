@@ -13,7 +13,7 @@ stack: Figma, Maze
 problem: Setting up and managing smart devices is confusing, and people juggle several brand-specific apps that don't work together.
 outcome: One app for all devices with a guided setup, a visual scene builder and clear system feedback, validated in a Maze test with 54 people.
 keyNumber: 83.3%
-keyNumberLabel: task success in usability testing (54 respondents)
+keyNumberLabel: Task success in usability testing (54 respondents)
 ---
 
 ## Overview

@@ -8,8 +8,9 @@ interface Props {
   title?: string;
   description?: string;
   image?: string;
+  bare?: boolean;
 }
-const { title, description = site.description, image = '/img/og.png' } = Astro.props;
+const { title, description = site.description, image = '/img/og.png', bare = false } = Astro.props;
 const fullTitle = title ? `${title} | ${site.name}` : `${site.name}, ${site.role}`;
 const cleanPath = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '/') || '/';
 const canonical = new URL(cleanPath, Astro.site);
@@ -33,10 +34,10 @@ const ogImage = new URL(image, Astro.site);
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    <Header />
+    {!bare && <Header />}
     <main id="main">
       <slot />
     </main>
-    <Footer />
+    {!bare && <Footer />}
   </body>
 </html>

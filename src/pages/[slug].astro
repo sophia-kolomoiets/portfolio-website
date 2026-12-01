@@ -1,92 +1,171 @@
 ---
 import Base from '../layouts/Base.astro';
-import ProjectCard from '../components/ProjectCard.astro';
+import Prototype from '../components/Prototype.astro';
 import { getCollection, render } from 'astro:content';
+import { prototypes } from '../data/prototypes';
+import { site } from '../data/site';
 
 export async function getStaticPaths() {
   const all = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
   const local = all.filter((p) => !p.data.externalUrl);
   return local.map((entry, i) => ({
     params: { slug: entry.id },
-    props: { entry, next: local[(i + 1) % local.length] },
+    props: { entry, all, next: local[(i + 1) % local.length] },
   }));
 }
 
-const { entry, next } = Astro.props;
+const { entry, all, next } = Astro.props;
 const { Content } = await render(entry);
 const d = entry.data;
+const proto = prototypes[entry.id];
+const caseStudies = all.filter((p) => p.id !== 'finance-dashboard');
+const learning = all.filter((p) => p.id === 'finance-dashboard');
+const hrefOf = (p: (typeof all)[number]) => p.data.externalUrl ?? `/${p.id}`;
 ---
-<Base title={d.title} description={d.description} image={d.cover}>
-  <article>
-    <header class="wrap top">
-      <a href="/work" class="back muted">← All work</a>
-      <h1>{d.title}</h1>
-      <p class="tagline muted">{d.tagline}</p>
-      {d.liveUrl && <a class="btn ghost" href={d.liveUrl} target="_blank" rel="noopener">{d.liveLabel ?? 'View website'} ↗</a>}
-    </header>
+<Base title={d.title} description={d.description} image={d.cover} bare>
+  <div class="shell">
+    <aside class="side" aria-label="Projects">
+      <a href="/" class="me">
+        <img src="/img/sofiia.png" alt="" width="36" height="36" />
+        <span><strong>{site.name}</strong><span class="muted">{site.role}</span></span>
+      </a>
+      <nav>
+        <a href="/" class="item">Home</a>
+        <p class="group">Case studies</p>
+        {caseStudies.map((p) => (
+          <a href={hrefOf(p)} class="item" aria-current={p.id === entry.id ? 'page' : undefined} {...(p.data.externalUrl ? { target: '_blank', rel: 'noopener' } : {})}>
+            <span class="sw" style={`background-image:url(${p.data.cover})`} aria-hidden="true"></span>{p.data.title}{p.data.externalUrl && <span class="ext" aria-label="(Behance)">↗</span>}
+          </a>
+        ))}
+        <p class="group">Learning</p>
+        {learning.map((p) => (
+          <a href={hrefOf(p)} class="item" aria-current={p.id === entry.id ? 'page' : undefined}><span class="sw glow-sw" aria-hidden="true"></span>{p.data.title}</a>
+        ))}
+        <p class="group">More</p>
+        <a href="/#nda" class="item">Under NDA</a>
+        <a href="/about" class="item">About</a>
+      </nav>
+      <div class="side-foot">
+        <a class="btn small" href={`mailto:${site.email}`}>Email me</a>
+        <a class="btn ghost small" href={site.resume} target="_blank" rel="noopener">Resume</a>
+      </div>
+    </aside>
 
-    <section class="wrap" aria-label="Project summary">
+    <div class="mobile-bar">
+      <a href="/" class="back">← All work</a>
+      <a class="btn small" href={`mailto:${site.email}`}>Email me</a>
+    </div>
+
+    <section class="canvas" aria-label={`${d.title} preview`}>
+      {proto
+        ? <Prototype caption={proto.caption} steps={proto.steps} />
+        : d.cover && <img class="cover" src={d.cover} alt={`${d.title}: ${d.tagline}`} width="536" height="424" />}
+    </section>
+
+    <aside class="panel" aria-label="Project details">
+      <div class="ph">
+        <h1>{d.title}</h1>
+        <p class="muted">{d.tagline}</p>
+      </div>
+      <div class="story">
+        <p><span class="k">Problem</span>{d.problem}</p>
+        <p><span class="k">Outcome</span>{d.outcome}</p>
+      </div>
       <dl class="facts">
-        <div><dt>Project type</dt><dd>{d.type}</dd></div>
-        <div><dt>My role</dt><dd>{d.role}</dd></div>
+        {d.keyNumber && <div class="hero-num"><dt>{d.keyNumberLabel}</dt><dd>{d.keyNumber}</dd></div>}
+        <div><dt>Role</dt><dd>{d.role}</dd></div>
         <div><dt>Timeline</dt><dd>{d.timeline}</dd></div>
+        <div><dt>Type</dt><dd>{d.type}</dd></div>
         <div><dt>Tools</dt><dd>{d.stack}</dd></div>
       </dl>
-      <div class="summary">
-        <div><p class="eyebrow">Problem</p><p>{d.problem}</p></div>
-        <div><p class="eyebrow">Outcome</p><p>{d.outcome}</p></div>
-        {d.keyNumber && <div class="num"><p class="big">{d.keyNumber}</p><p class="muted">{d.keyNumberLabel}</p></div>}
+      <div class="actions">
+        <a class="btn" href="#case">Read the case study ↓</a>
+        {d.liveUrl && <a class="btn ghost" href={d.liveUrl} target="_blank" rel="noopener">{d.liveLabel ?? 'Live site'} ↗</a>}
       </div>
-    </section>
+    </aside>
 
-    {d.cover && (
-      <div class="wrap cover"><img src={d.cover} alt={`${d.title} cover`} width="536" height="424" /></div>
-    )}
-
-    <div class="wrap prose-wrap">
+    <article id="case" class="reading">
       <div class="prose"><Content /></div>
-    </div>
-  </article>
-
-  {next && next.id !== entry.id && (
-    <section class="wrap nextp" aria-labelledby="next">
-      <p id="next" class="eyebrow">Next project</p>
-      <ProjectCard href={`/${next.id}`} title={next.data.title} tagline={next.data.tagline} tags={next.data.tags} cover={next.data.cover} />
-    </section>
-  )}
+      {next && next.id !== entry.id && (
+        <a class="nextp" href={`/${next.id}`}>
+          <span class="muted">Next project</span>
+          <strong>{next.data.title} →</strong>
+          <span class="muted">{next.data.tagline}</span>
+        </a>
+      )}
+      <footer class="foot muted">
+        <a href={`mailto:${site.email}`}>{site.email}</a> · <a href={site.linkedin} target="_blank" rel="noopener">LinkedIn</a> · <a href={site.behance} target="_blank" rel="noopener">Behance</a>
+      </footer>
+    </article>
+  </div>
 </Base>
 
 <style>
-  .top { padding-top: clamp(40px, 6vw, 80px); padding-bottom: 32px; display: grid; gap: 16px; justify-items: start; }
-  .back { text-decoration: none; font-size: 0.95rem; }
-  .tagline { font-size: 1.2rem; }
-  .facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin: 0; padding: 24px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-  .facts dt { font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
-  .facts dd { margin: 4px 0 0; font-weight: 500; }
-  @media (max-width: 700px) { .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  .summary { margin-top: 24px; display: grid; grid-template-columns: 1fr 1fr auto; gap: 24px; background: var(--surface); border-radius: var(--radius); padding: clamp(20px, 3vw, 32px); }
-  .summary .eyebrow { margin-bottom: 6px; }
-  .num { min-width: 160px; }
-  .big { font-size: 2.4rem; font-weight: 500; letter-spacing: -0.03em; line-height: 1; }
-  @media (max-width: 800px) { .summary { grid-template-columns: 1fr; } }
-  .cover { margin-top: 40px; max-width: 900px; }
-  .cover img { width: 100%; border-radius: var(--radius); }
-  .prose-wrap { padding-top: clamp(40px, 6vw, 80px); }
-  .prose { max-width: 760px; margin: 0 auto; font-size: 1.05rem; }
-  .prose :global(h2) { font-size: clamp(1.5rem, 2.6vw, 2rem); margin: 64px 0 16px; }
-  .prose :global(h3) { font-size: 1.2rem; margin: 36px 0 10px; }
+  .shell { display: grid; grid-template-columns: 248px minmax(0, 1fr) 340px; grid-template-areas: 'side canvas panel' 'side reading reading'; gap: 12px; padding: 12px; min-height: 100svh; }
+  .side { grid-area: side; position: sticky; top: 12px; height: calc(100svh - 24px); display: flex; flex-direction: column; gap: 12px; padding: 14px 10px; border-radius: 18px; background: var(--surface-2); overflow-y: auto; }
+  .me { display: flex; gap: 10px; align-items: center; text-decoration: none; padding: 4px 8px 10px; }
+  .me img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; object-position: 50% 25%; }
+  .me span { display: grid; font-size: 0.85rem; line-height: 1.3; }
+  nav { display: grid; gap: 2px; }
+  .group { font-size: 0.75rem; color: var(--muted); padding: 14px 10px 4px; }
+  .item { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 10px; text-decoration: none; font-size: 0.9rem; color: var(--text); }
+  .item:hover { background: rgb(255 255 255 / 0.6); }
+  .item[aria-current='page'] { background: var(--surface); box-shadow: 0 1px 3px rgb(0 0 0 / 0.08); font-weight: 500; }
+  .sw { width: 20px; height: 20px; border-radius: 6px; background-size: cover; background-position: center; flex-shrink: 0; }
+  .glow-sw { background: var(--glow); }
+  .ext { margin-left: auto; color: var(--muted); font-size: 0.8rem; }
+  .side-foot { margin-top: auto; display: flex; gap: 8px; padding: 8px; }
+  .btn.small { padding: 8px 14px; font-size: 0.85rem; }
+  .mobile-bar { display: none; }
+
+  .canvas { grid-area: canvas; position: relative; border-radius: 18px; overflow: hidden; background: var(--glow); padding: clamp(24px, 4vw, 48px); display: grid; place-items: center; min-height: min(720px, calc(100svh - 24px)); }
+  .cover { width: 100%; max-width: 760px; border-radius: 16px; box-shadow: 0 30px 60px rgb(20 30 40 / 0.25); }
+
+  .panel { grid-area: panel; border-radius: 18px; background: var(--surface); padding: 24px; display: flex; flex-direction: column; gap: 22px; box-shadow: inset 0 0 0 1px var(--line); align-self: stretch; }
+  .ph h1 { font-size: 1.6rem; }
+  .ph p { margin-top: 4px; }
+  .story { display: grid; gap: 14px; font-size: 0.95rem; }
+  .k { display: block; font-size: 0.75rem; color: var(--muted); margin-bottom: 2px; }
+  .facts { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; border-top: 1px solid var(--line); padding-top: 18px; }
+  .facts dt { font-size: 0.75rem; color: var(--muted); }
+  .facts dd { margin: 2px 0 0; font-size: 0.92rem; font-weight: 500; }
+  .hero-num { grid-column: 1 / -1; background: var(--surface-2); border-radius: 12px; padding: 14px; }
+  .hero-num dd { font-size: 2rem; letter-spacing: -0.03em; font-weight: 500; }
+  .actions { margin-top: auto; display: flex; flex-wrap: wrap; gap: 8px; }
+  .actions .btn { padding: 10px 16px; font-size: 0.9rem; }
+
+  .reading { grid-area: reading; background: var(--surface); border-radius: 18px; padding: clamp(28px, 6vw, 80px) clamp(16px, 5vw, 64px); box-shadow: inset 0 0 0 1px var(--line); }
+  .prose { max-width: 720px; margin: 0 auto; font-size: 1.02rem; }
+  .prose :global(h2) { font-size: clamp(1.4rem, 2.4vw, 1.8rem); margin: 56px 0 14px; }
+  .prose :global(h2:first-child) { margin-top: 0; }
+  .prose :global(h3) { font-size: 1.15rem; margin: 32px 0 8px; }
   .prose :global(p) { margin: 0 0 16px; }
   .prose :global(ul), .prose :global(ol) { margin: 0 0 16px; padding-left: 22px; display: grid; gap: 6px; }
   .prose :global(strong) { font-weight: 600; }
-  .prose :global(img) { border-radius: var(--radius-sm); margin: 24px 0; }
-  .prose :global(blockquote) { margin: 24px 0; padding: 20px 24px; background: var(--surface); border-radius: var(--radius-sm); border-left: 3px solid var(--text); }
-  .prose :global(table) { width: 100%; border-collapse: collapse; margin: 16px 0 24px; font-size: 0.95rem; }
+  .prose :global(table) { width: 100%; border-collapse: collapse; margin: 16px 0 24px; font-size: 0.93rem; display: block; overflow-x: auto; }
   .prose :global(th), .prose :global(td) { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
-  .prose :global(details) { background: var(--surface); border-radius: var(--radius-sm); padding: 16px 20px; margin: 16px 0; }
+  .prose :global(details) { background: var(--bg); border-radius: 12px; padding: 16px 20px; margin: 16px 0; }
   .prose :global(summary) { cursor: pointer; font-weight: 500; }
-  .prose :global(.stats) { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin: 16px 0 24px; }
-  .prose :global(.stats div) { background: var(--surface); border-radius: var(--radius-sm); padding: 18px; }
-  .prose :global(.stats b) { display: block; font-size: 1.8rem; font-weight: 500; letter-spacing: -0.02em; }
-  .prose :global(.note) { font-size: 0.9rem; color: var(--muted); }
-  .nextp { padding-top: clamp(64px, 9vw, 120px); display: grid; gap: 20px; max-width: 760px; }
+  .prose :global(.stats) { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin: 16px 0 24px; }
+  .prose :global(.stats div) { background: var(--bg); border-radius: 12px; padding: 16px; font-size: 0.92rem; }
+  .prose :global(.stats b) { display: block; font-size: 1.7rem; font-weight: 500; letter-spacing: -0.02em; }
+  .nextp { display: grid; gap: 2px; max-width: 720px; margin: 64px auto 0; padding: 20px 24px; border-radius: 14px; background: var(--bg); text-decoration: none; }
+  .nextp strong { font-size: 1.25rem; font-weight: 500; }
+  .foot { max-width: 720px; margin: 40px auto 0; font-size: 0.9rem; }
+  .foot a { color: inherit; }
+
+  @media (max-width: 1180px) {
+    .shell { grid-template-columns: 220px minmax(0, 1fr); grid-template-areas: 'side canvas' 'side panel' 'side reading'; }
+    .panel { flex-direction: row; flex-wrap: wrap; }
+    .panel > * { flex: 1 1 260px; }
+  }
+  @media (max-width: 820px) {
+    .shell { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'bar' 'canvas' 'panel' 'reading'; padding: 8px; gap: 8px; }
+    .side { display: none; }
+    .mobile-bar { grid-area: bar; display: flex; justify-content: space-between; align-items: center; padding: 6px 8px; }
+    .back { text-decoration: none; font-size: 0.95rem; }
+    .canvas { min-height: 0; padding: 28px 16px; }
+    .panel { flex-direction: column; padding: 20px; }
+    .panel > * { flex: none; }
+  }
 </style>
