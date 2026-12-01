@@ -12,20 +12,20 @@ const learning = all.filter((p) => p.id === 'finance-dashboard');
 const tools = ['Figma', 'Framer', 'Webflow', 'Maze', 'Jira', 'Claude'];
 ---
 <Base>
-  <div class="glow" aria-hidden="true"></div>
-  <section class="wrap intro">
-    <h1>Hi, I'm Sofiia. I design <em class="serif">simple</em> experiences for <em class="serif">complex</em> products.</h1>
-    <p class="lead muted">Product designer working across web and mobile, from research to polished UI. Recently at Applefy, designing AI healthcare, therapy and fitness products.</p>
-    <p class="meta">
-      <span class="status"><span class="dot" aria-hidden="true"></span>{site.status}</span>
-      <span class="muted">{site.location.replace('Based in ', '')} · <span data-clock>Amsterdam time</span></span>
-    </p>
-    <nav class="tabs" aria-label="Sections">
-      <a href="#work" aria-current="true">Work</a>
-      <a href="#nda">Under NDA</a>
-      <a href="/about">About</a>
-      <a href={site.resume} target="_blank" rel="noopener">Resume ↗</a>
-    </nav>
+  <section class="wrap hero">
+    <div class="hero-text">
+      <p class="status"><span class="dot" aria-hidden="true"></span>{site.status}</p>
+      <h1>Hi, I'm Sofiia.<br />I find the <span class="sweet">sweet spot</span> between people and products.</h1>
+      <p class="lead">Product designer for web and mobile, from research to polished UI. Most recently at Applefy, designing AI healthcare, therapy and fitness products.</p>
+      <div class="actions">
+        <a class="btn" href="#work">See my work</a>
+        <a class="btn ghost" href={site.resume} target="_blank" rel="noopener">Resume ↗</a>
+      </div>
+    </div>
+    <figure class="photo">
+      <img src="/img/sofiia.png" alt="Portrait of Sofiia Kolomoiets" width="726" height="900" />
+      <figcaption>{site.location.replace('Based in ', '')} · <span data-clock>local time</span></figcaption>
+    </figure>
   </section>
 
   <section id="work" class="wrap grid" aria-label="Case studies">
@@ -67,24 +67,29 @@ const tools = ['Figma', 'Framer', 'Webflow', 'Maze', 'Jira', 'Claude'];
   const tick = () => {
     if (!el) return;
     const t = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Amsterdam' }).format(new Date());
-    el.textContent = `${t} local time`;
+    el.textContent = `${t} here`;
   };
   tick();
   setInterval(tick, 30000);
 </script>
 
 <style>
-  .glow { position: absolute; inset: 0 0 auto 0; height: 520px; background: var(--glow); opacity: .35; filter: blur(60px); z-index: -1; mask-image: linear-gradient(to bottom, #000 30%, transparent); -webkit-mask-image: linear-gradient(to bottom, #000 30%, transparent); }
-  .intro { padding-top: clamp(40px, 7vw, 96px); padding-bottom: 40px; display: grid; gap: 18px; justify-items: start; }
-  h1 { font-size: clamp(2rem, 4.2vw, 3.25rem); max-width: 860px; line-height: 1.1; }
-  .lead { font-size: 1.1rem; max-width: 600px; }
-  .meta { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; font-size: 0.92rem; }
-  .status { display: inline-flex; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; }
+  .hero { padding-top: clamp(40px, 6vw, 88px); padding-bottom: clamp(48px, 6vw, 80px); display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr); gap: clamp(28px, 5vw, 72px); align-items: center; }
+  .hero-text { display: grid; gap: 22px; justify-items: start; }
+  h1 { font-size: clamp(2.3rem, 5vw, 4.1rem); line-height: 1.04; letter-spacing: -0.035em; font-weight: 700; }
+  .sweet { color: var(--berry); }
+  .lead { font-size: 1.12rem; max-width: 560px; color: var(--muted); }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .status { display: inline-flex; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; font-size: 0.9rem; }
   .dot { flex-shrink: 0; width: 8px; height: 8px; border-radius: 50%; background: #1fa463; box-shadow: 0 0 0 3px #1fa46326; }
-  .tabs { display: flex; gap: 4px; margin-top: 12px; flex-wrap: wrap; }
-  .tabs a { text-decoration: none; font-size: 0.92rem; padding: 7px 14px; border-radius: 999px; color: var(--muted); }
-  .tabs a:hover { color: var(--text); }
-  .tabs a[aria-current] { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgb(0 0 0 / 0.08); }
+  .photo { margin: 0; position: relative; justify-self: end; width: 100%; max-width: 380px; }
+  .photo img { width: 100%; border-radius: 28px; transform: rotate(2deg); box-shadow: 0 20px 40px rgb(43 26 20 / 0.14); }
+  .photo figcaption { position: absolute; left: -14px; bottom: 22px; background: var(--berry); color: #fff; font-size: 0.88rem; font-weight: 500; padding: 8px 14px; border-radius: 999px; transform: rotate(-3deg); white-space: nowrap; }
+  @media (max-width: 760px) {
+    .hero { grid-template-columns: 1fr; }
+    .photo { justify-self: start; max-width: 210px; order: -1; }
+    .photo figcaption { left: auto; right: -8px; }
+  }
   .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 44px 28px; border-top: 1px solid var(--line); padding-top: 32px; }
   @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
   .head { display: grid; gap: 8px; margin-bottom: 28px; }
