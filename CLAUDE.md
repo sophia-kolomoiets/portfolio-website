@@ -224,3 +224,12 @@ Distinguish between:
 - Future possibilities.
 
 Never treat an unapproved suggestion as an established requirement.
+
+## Design system
+
+For any task that changes UI, styling, interaction, accessibility
+or responsive behaviour:
+
+1. Read `DESIGN.md` before implementation.
+2. Treat it as the source of truth.
+3. Check existing components before creating new ones.
