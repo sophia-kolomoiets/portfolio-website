@@ -1,29 +1,111 @@
 ---
 /*
-  Frosted "glass" strips pinned to the top and bottom of the screen.
-  Content gets softer the closer it is to the edge, so things seem to
-  sink into the screen as you scroll. Inspired by saatvik.space/ai-lab.
-  Three stacked blur layers, each a bit stronger, faded in with masks.
+  Curved-glass edges, inspired by saatvik.space/ai-lab.
+  Strips pinned to the top and bottom of the screen act like the edge of a
+  glass cylinder: as content scrolls into them it stretches outward and
+  curls, like paper rolling over a tube, and goes slightly soft.
+
+  How: each strip has a "bend" layer that runs an SVG displacement filter
+  on whatever is behind it (backdrop-filter: url(#...)). The displacement
+  picture is drawn by the small script below to fit the strip's real size.
+  Browsers that can't do this (Safari, Firefox) just get the soft blur.
 */
 ---
-<div class="edge top" aria-hidden="true"><i></i><i></i><i></i></div>
-<div class="edge bottom" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="edge top" data-side="top" aria-hidden="true"><b></b><i></i><i></i></div>
+<div class="edge bottom" data-side="bottom" aria-hidden="true"><b></b><i></i><i></i></div>
+<svg class="defs" aria-hidden="true" focusable="false">
+  <filter id="bend-top" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB" x="0" y="0">
+    <feImage result="map" preserveAspectRatio="none" x="0" y="0" />
+    <feDisplacementMap in="SourceGraphic" in2="map" xChannelSelector="R" yChannelSelector="G" />
+  </filter>
+  <filter id="bend-bottom" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB" x="0" y="0">
+    <feImage result="map" preserveAspectRatio="none" x="0" y="0" />
+    <feDisplacementMap in="SourceGraphic" in2="map" xChannelSelector="R" yChannelSelector="G" />
+  </filter>
+</svg>
+
+<script>
+  // How strong the curl is. kx: sideways stretch, ky: vertical stretch.
+  const KX = 0.14;
+  const KY = 0.4;
+
+  function drawMap(w: number, h: number, side: 'top' | 'bottom') {
+    // Half resolution sideways is enough; full resolution top to bottom keeps text smooth.
+    const cw = Math.max(64, Math.round(w / 2));
+    const ch = Math.max(16, Math.round(h));
+    const canvas = document.createElement('canvas');
+    canvas.width = cw; canvas.height = ch;
+    const ctx = canvas.getContext('2d')!;
+    const img = ctx.createImageData(cw, ch);
+    const maxDx = (w / 2) * KX;
+    const maxDy = h * KY;
+    const scale = 2 * Math.max(maxDx, maxDy) + 2;
+    for (let j = 0; j < ch; j++) {
+      const v = (j + 0.5) / ch;
+      const t = side === 'bottom' ? v : 1 - v; // 0 = inner edge, 1 = screen edge
+      const f = t * t * (3 - 2 * t) * t; // smooth start, strongest at the edge
+      const dy = (side === 'bottom' ? -1 : 1) * maxDy * f;
+      for (let i = 0; i < cw; i++) {
+        const xn = ((i + 0.5) / cw) * 2 - 1; // -1 left .. 1 right
+        const dx = -xn * maxDx * f;
+        const p = (j * cw + i) * 4;
+        img.data[p] = Math.round((0.5 + dx / scale) * 255);
+        img.data[p + 1] = Math.round((0.5 + dy / scale) * 255);
+        img.data[p + 2] = 128;
+        img.data[p + 3] = 255;
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+    return { url: canvas.toDataURL('image/png'), scale };
+  }
+
+  function update() {
+    for (const side of ['top', 'bottom'] as const) {
+      const el = document.querySelector<HTMLElement>(`.edge[data-side="${side}"]`);
+      const filter = document.getElementById(`bend-${side}`);
+      if (!el || !filter) continue;
+      const { width: w, height: h } = el.getBoundingClientRect();
+      if (!w || !h) continue;
+      const { url, scale } = drawMap(w, h, side);
+      filter.setAttribute('width', String(w));
+      filter.setAttribute('height', String(h));
+      const fe = filter.querySelector('feImage')!;
+      fe.setAttribute('href', url);
+      fe.setAttribute('width', String(w));
+      fe.setAttribute('height', String(h));
+      filter.querySelector('feDisplacementMap')!.setAttribute('scale', String(scale));
+      el.classList.add('ready');
+    }
+  }
+
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  if (!reduce.matches) {
+    update();
+    let raf = 0;
+    window.addEventListener('resize', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(update); });
+  }
+</script>
 
 <style>
+  .defs { position: absolute; width: 0; height: 0; overflow: hidden; }
   .edge {
     position: fixed; left: 0; right: 0; z-index: 40;
-    height: clamp(72px, 12svh, 130px);
+    height: clamp(90px, 15svh, 150px);
     pointer-events: none;
   }
   .top { top: 0; --to: to top; }
   .bottom { bottom: 0; --to: to bottom; }
-  i { position: absolute; inset: 0; }
-  i:nth-child(1) { backdrop-filter: blur(1px); -webkit-backdrop-filter: blur(1px);
-    mask-image: linear-gradient(var(--to), transparent 15%, #000 45%); }
-  i:nth-child(2) { backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
-    mask-image: linear-gradient(var(--to), transparent 45%, #000 72%); }
-  i:nth-child(3) { backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-    background: linear-gradient(var(--to), transparent, color-mix(in srgb, var(--c-bg) 55%, transparent));
+  b, i { position: absolute; inset: 0; }
+  .top.ready b { backdrop-filter: url(#bend-top) blur(0.7px); mask-image: linear-gradient(var(--to), transparent, #000 25%); }
+  .bottom.ready b { backdrop-filter: url(#bend-bottom) blur(0.7px); mask-image: linear-gradient(var(--to), transparent, #000 25%); }
+  i:nth-of-type(1) { backdrop-filter: blur(1.5px); -webkit-backdrop-filter: blur(1.5px);
+    mask-image: linear-gradient(var(--to), transparent 40%, #000 75%); }
+  i:nth-of-type(2) { backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
+    background: linear-gradient(var(--to), transparent 60%, color-mix(in srgb, var(--c-bg) 40%, transparent));
     mask-image: linear-gradient(var(--to), transparent 70%, #000 100%); }
+  @media (max-width: 767px) {
+    .edge { height: 72px; }
+    .edge b { display: none; }
+  }
   @media (prefers-reduced-motion: reduce) { .edge { display: none; } }
 </style>

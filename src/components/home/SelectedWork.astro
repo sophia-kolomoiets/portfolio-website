@@ -53,23 +53,11 @@ const featured = (await getCollection('work'))
     .flip .media { order: 0; }
   }
 
-  /*
-    The scroll effect: as a project comes up from the bottom of the screen
-    it tilts back like a page on a curved surface, then lies flat in the
-    middle, then tilts away again as it leaves at the top.
-  */
+  /* Projects rise in gently as they arrive; the curl happens at the screen edges (GlassEdges). */
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
-      .list { perspective: 1400px; }
-      .media { animation-name: bend; animation-timing-function: linear; animation-fill-mode: both; animation-duration: auto; animation-timeline: view(); transform-origin: center; }
-      .info { animation-name: rise; animation-timing-function: linear; animation-fill-mode: both; animation-duration: auto; animation-timeline: view(); animation-range: entry 0% cover 40%; }
-      @keyframes bend {
-        0%   { transform: rotateX(28deg) scale(0.88) translateY(40px); opacity: 0.3; }
-        30%  { transform: none; opacity: 1; }
-        75%  { transform: none; opacity: 1; }
-        100% { transform: rotateX(-18deg) scale(0.94); opacity: 0.5; }
-      }
-      @keyframes rise { from { transform: translateY(48px); opacity: 0; } to { transform: none; opacity: 1; } }
+      .media, .info { animation-name: rise; animation-timing-function: linear; animation-fill-mode: both; animation-duration: auto; animation-timeline: view(); animation-range: entry 0% cover 35%; }
+      @keyframes rise { from { transform: translateY(56px); opacity: 0; } to { transform: none; opacity: 1; } }
     }
   }
 </style>
