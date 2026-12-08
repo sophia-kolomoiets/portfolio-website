@@ -1,0 +1,48 @@
+---
+import { site } from '../../data/site';
+const links = [
+  { href: '#work', label: 'Work' },
+  { href: '#about', label: 'About' },
+  { href: '#play', label: 'Play' },
+  { href: '#contact', label: 'Contact' },
+];
+---
+<header class="pill-wrap">
+  <nav class="pill" aria-label="Main">
+    <a href="#top" class="mark" aria-label={`${site.name}, back to top`}>SK</a>
+    <ul>
+      {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+    </ul>
+    <a class="cta" href={site.resume} target="_blank" rel="noopener">Resume<span class="sr-only"> (opens in a new tab)</span></a>
+  </nav>
+</header>
+
+<style>
+  .pill-wrap {
+    position: fixed; inset: var(--s-4) 0 auto; z-index: 50;
+    display: flex; justify-content: center; pointer-events: none;
+  }
+  .pill {
+    pointer-events: auto;
+    display: flex; align-items: center; gap: var(--s-1);
+    padding: 6px;
+    background: var(--c-pill); color: #fff;
+    border-radius: var(--r-pill);
+    box-shadow: 0 10px 30px -12px #0006;
+  }
+  ul { display: flex; gap: 2px; margin: 0; padding: 0; list-style: none; }
+  a { text-decoration: none; font-size: var(--t-sm); }
+  ul a, .cta, .mark {
+    display: inline-flex; align-items: center; height: 38px; padding: 0 var(--s-4);
+    border-radius: var(--r-pill);
+    transition: background var(--d-fast) var(--ease-out), color var(--d-fast) var(--ease-out);
+  }
+  .mark { padding: 0 var(--s-3); font-weight: 600; letter-spacing: -0.02em; }
+  ul a:hover, .mark:hover { background: var(--c-accent); }
+  .cta { background: #fff; color: var(--c-ink); font-weight: 500; }
+  .cta:hover { background: var(--c-accent); color: #fff; }
+  @media (max-width: 560px) {
+    ul a, .cta, .mark { padding: 0 10px; height: 36px; font-size: var(--t-xs); }
+    ul li:nth-child(3) { display: none; }
+  }
+</style>

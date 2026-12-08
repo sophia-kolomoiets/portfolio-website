@@ -1,0 +1,29 @@
+---
+/*
+  Frosted "glass" strips pinned to the top and bottom of the screen.
+  Content gets softer the closer it is to the edge, so things seem to
+  sink into the screen as you scroll. Inspired by saatvik.space/ai-lab.
+  Three stacked blur layers, each a bit stronger, faded in with masks.
+*/
+---
+<div class="edge top" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="edge bottom" aria-hidden="true"><i></i><i></i><i></i></div>
+
+<style>
+  .edge {
+    position: fixed; left: 0; right: 0; z-index: 40;
+    height: clamp(72px, 12svh, 130px);
+    pointer-events: none;
+  }
+  .top { top: 0; --to: to top; }
+  .bottom { bottom: 0; --to: to bottom; }
+  i { position: absolute; inset: 0; }
+  i:nth-child(1) { backdrop-filter: blur(1px); -webkit-backdrop-filter: blur(1px);
+    mask-image: linear-gradient(var(--to), transparent 15%, #000 45%); }
+  i:nth-child(2) { backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+    mask-image: linear-gradient(var(--to), transparent 45%, #000 72%); }
+  i:nth-child(3) { backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    background: linear-gradient(var(--to), transparent, color-mix(in srgb, var(--c-bg) 55%, transparent));
+    mask-image: linear-gradient(var(--to), transparent 70%, #000 100%); }
+  @media (prefers-reduced-motion: reduce) { .edge { display: none; } }
+</style>

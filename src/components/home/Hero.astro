@@ -1,0 +1,54 @@
+---
+import { site } from '../../data/site';
+---
+<section class="hero" id="top" aria-labelledby="hero-name">
+  <div class="wrap inner">
+    <p class="status"><span class="dot" aria-hidden="true"></span>{site.status}</p>
+    <h1 id="hero-name" class="name">
+      <span>Sofiia</span>
+      <span>Kolomoiets</span>
+    </h1>
+    <div class="meta">
+      <p class="role">{site.role}<br /><span class="soft">{site.location}</span></p>
+      <p class="line">Creating <em>simple</em> experiences for <em>complex</em> products</p>
+      <a class="scroll" href="#work">See selected work <span aria-hidden="true">↓</span></a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero { min-height: 100svh; display: grid; align-items: end; padding-block: 120px var(--s-7); }
+  .inner { display: grid; gap: var(--s-6); }
+  .status {
+    display: inline-flex; align-items: center; gap: var(--s-2); justify-self: start;
+    margin: 0; padding: 6px var(--s-3); border: 1px solid var(--c-line); border-radius: var(--r-pill);
+    background: var(--c-surface); font-size: var(--t-xs);
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--c-accent); box-shadow: 0 0 0 0 var(--c-accent); animation: pulse 2.4s infinite; }
+  @keyframes pulse { 70% { box-shadow: 0 0 0 8px transparent; } }
+  .name {
+    margin: 0; font-size: var(--t-giant); font-weight: 600; line-height: 0.86; letter-spacing: -0.055em;
+    display: grid;
+  }
+  .name span:last-child { padding-left: 0.6em; }
+  .name span { transition: color var(--d-med) var(--ease-out), letter-spacing var(--d-med) var(--ease-out); }
+  .name span:hover { color: var(--c-accent); letter-spacing: -0.04em; }
+  .meta { display: grid; grid-template-columns: 1fr 2fr auto; gap: var(--s-6); align-items: end; padding-top: var(--s-5); border-top: 1px solid var(--c-line); }
+  .role, .line { margin: 0; }
+  .soft { color: var(--c-ink-soft); }
+  .line { font-size: var(--t-lg); line-height: 1.25; max-width: 22ch; }
+  em { font-family: var(--f-serif); font-style: italic; font-size: 1.15em; color: var(--c-accent); }
+  .scroll { font-size: var(--t-sm); text-decoration: none; white-space: nowrap; }
+  .scroll:hover { color: var(--c-accent); }
+  @media (max-width: 760px) {
+    .meta { grid-template-columns: 1fr; gap: var(--s-4); }
+    .name span:last-child { padding-left: 0; }
+  }
+  /* As you scroll away, the name drifts up and softens. */
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .name { transform-origin: left bottom; animation-name: drift; animation-timing-function: linear; animation-fill-mode: both; animation-duration: auto; animation-timeline: scroll(root); animation-range: 0 100svh; }
+      @keyframes drift { to { transform: translateY(-12svh) scale(0.94); opacity: 0.15; } }
+    }
+  }
+</style>

@@ -1,0 +1,29 @@
+---
+import { site } from '../../data/site';
+const year = new Date().getFullYear();
+---
+<footer class="footer">
+  <div class="wrap row">
+    <p class="copy">© {year} {site.name}</p>
+    <nav aria-label="Footer">
+      <a href="#work">Work</a>
+      <a href="#about">About</a>
+      <a href="#play">Play</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <nav aria-label="Social">
+      <a href={site.linkedin} target="_blank" rel="noopener">LinkedIn</a>
+      <a href={site.behance} target="_blank" rel="noopener">Behance</a>
+    </nav>
+    <a class="top" href="#top">Back to top <span aria-hidden="true">↑</span></a>
+  </div>
+</footer>
+
+<style>
+  .footer { background: var(--c-ink); color: #fff; padding-block: var(--s-7) 160px; }
+  .row { display: flex; flex-wrap: wrap; gap: var(--s-6); justify-content: space-between; align-items: baseline; font-size: var(--t-sm); }
+  .copy { margin: 0; color: #ffffffa0; }
+  nav { display: flex; gap: var(--s-5); }
+  a { text-decoration: none; }
+  a:hover { color: var(--c-accent); }
+</style>

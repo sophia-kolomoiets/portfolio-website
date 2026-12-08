@@ -1,0 +1,16 @@
+---
+/* Marks text that Sophia still needs to write. Visible on purpose. */
+interface Props { as?: string }
+const { as: Tag = 'span' } = Astro.props;
+---
+<Tag class="ph" title="Placeholder: Sophia will write this"><slot /></Tag>
+
+<style>
+  .ph {
+    background: repeating-linear-gradient(-45deg, #d6336c14 0 6px, transparent 6px 12px);
+    outline: 1px dashed #d6336c80;
+    outline-offset: 2px;
+    border-radius: 4px;
+    color: var(--c-ink-soft);
+  }
+</style>

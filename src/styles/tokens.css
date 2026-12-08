@@ -1,0 +1,52 @@
+/*
+  DRAFT design tokens for the homepage prototype (2026-12-08).
+  Not approved yet. DESIGN.md says final tokens come after we review
+  Sophia's references together, so treat every value here as a sketch.
+*/
+@import '@fontsource-variable/inter';
+@import '@fontsource/instrument-serif/400-italic.css';
+
+:root {
+  /* Colour */
+  --c-bg: #f4f4f5;
+  --c-surface: #ffffff;
+  --c-ink: #121212;
+  --c-ink-soft: #5c5c63;
+  --c-line: #e2e2e5;
+  --c-accent: #d6336c;       /* berry pink, the one accent */
+  --c-accent-ink: #ffffff;
+  --c-pill: #121212;          /* black floating header */
+
+  /* Type */
+  --f-sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --f-serif: 'Instrument Serif', Georgia, serif;
+  --t-xs: 0.8125rem;
+  --t-sm: 0.9375rem;
+  --t-md: 1.0625rem;
+  --t-lg: clamp(1.25rem, 1.05rem + 0.8vw, 1.625rem);
+  --t-xl: clamp(2rem, 1.4rem + 2.6vw, 3.5rem);
+  --t-giant: clamp(3.5rem, 0.5rem + 13vw, 15rem);
+
+  /* Space (8pt-ish) */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 72px;
+  --s-9: 120px;
+  --gutter: clamp(16px, 4vw, 56px);
+  --max: 1360px;
+
+  /* Shape */
+  --r-sm: 10px;
+  --r-md: 18px;
+  --r-pill: 999px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --d-fast: 160ms;
+  --d-med: 320ms;
+}

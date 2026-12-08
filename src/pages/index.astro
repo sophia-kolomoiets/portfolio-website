@@ -1,99 +1,28 @@
 ---
-import Base from '../layouts/Base.astro';
-import ProjectCard from '../components/ProjectCard.astro';
-import Testimonial from '../components/Testimonial.astro';
-import { getCollection } from 'astro:content';
-import { site } from '../data/site';
-
-const featured = (await getCollection('work'))
-  .filter((p) => p.data.featured)
-  .sort((a, b) => a.data.order - b.data.order);
-
-const steps = [
-  { n: '01', title: 'Empathize', text: 'I uncover user needs, business goals and product challenges to understand what we are solving.', items: ['User interviews', 'Competitor analysis', 'Research', 'User insights'] },
-  { n: '02', title: 'Define', text: 'I organize information, map user journeys and create a foundation for intuitive experiences.', items: ['User flows', 'Information architecture', 'User journeys', 'Wireframes'] },
-  { n: '03', title: 'Design', text: 'I craft interfaces that balance usability, visual clarity and scalable product systems.', items: ['UI design', 'Interaction design', 'Prototyping', 'Design systems'] },
-  { n: '04', title: 'Refine', text: 'I validate solutions, collaborate with teams and keep improving the experience.', items: ['Usability testing', 'Feedback', 'Iteration', 'Developer handoff'] },
-];
-const tools = ['Figma', 'Framer', 'Webflow', 'Maze', 'Jira', 'Claude'];
+/*
+  Homepage PROTOTYPE (2026-12-08). Rough draft for Sophia to react to.
+  Pink-striped text = placeholders she still needs to write.
+  The previous homepage is in git history (and still on main).
+*/
+import Prototype from '../layouts/Prototype.astro';
+import PillHeader from '../components/home/PillHeader.astro';
+import GlassEdges from '../components/home/GlassEdges.astro';
+import Hero from '../components/home/Hero.astro';
+import SelectedWork from '../components/home/SelectedWork.astro';
+import About from '../components/home/About.astro';
+import Play from '../components/home/Play.astro';
+import Contact from '../components/home/Contact.astro';
+import SiteFooter from '../components/home/SiteFooter.astro';
 ---
-<Base>
-  <section class="hero wrap">
-    <div class="hero-text">
-      <p class="status"><span class="dot" aria-hidden="true"></span>{site.role} · {site.location} · {site.status}</p>
-      <h1>Creating <em class="serif">simple</em> experiences for <em class="serif">complex</em> products</h1>
-      <p class="lead muted">I design web and mobile products end-to-end, turning ideas, user needs and business goals into intuitive digital experiences.</p>
-      <div class="actions">
-        <a class="btn" href="/work">View my work</a>
-        <a class="btn ghost" href={site.resume} target="_blank" rel="noopener">Resume ↗</a>
-      </div>
-    </div>
-    <ul class="tools" aria-label="Tools I work with">
-      {tools.map((t) => <li>{t}</li>)}
-    </ul>
-  </section>
-
-  <section class="section wrap" aria-labelledby="featured">
-    <div class="head">
-      <div>
-        <h2 id="featured">Featured work</h2>
-        <p class="muted">A selection of projects showing my design process and problem-solving approach.</p>
-      </div>
-      <a class="btn ghost" href="/work">View all projects</a>
-    </div>
-    <div class="grid">
-      {featured.map((p) => (
-        <ProjectCard
-          href={p.data.externalUrl ?? `/${p.id}`}
-          external={!!p.data.externalUrl}
-          title={p.data.title}
-          tagline={p.data.tagline}
-          tags={p.data.tags}
-          cover={p.data.cover}
-        />
-      ))}
-    </div>
-  </section>
-
-  <section class="wrap" aria-label="Recommendation">
-    <Testimonial />
-  </section>
-
-  <section class="section wrap" aria-labelledby="process">
-    <div class="head">
-      <div>
-        <h2 id="process">From insight to impact</h2>
-        <p class="muted">A user-centered approach that turns research and ideas into meaningful digital experiences.</p>
-      </div>
-    </div>
-    <ol class="steps">
-      {steps.map((s) => (
-        <li>
-          <div class="step-title"><span class="muted">{s.n}</span><h3>{s.title}</h3></div>
-          <p class="muted">{s.text}</p>
-          <ul>{s.items.map((i) => <li>{i}</li>)}</ul>
-        </li>
-      ))}
-    </ol>
-  </section>
-</Base>
-
-<style>
-  .hero { padding-top: clamp(56px, 9vw, 120px); padding-bottom: clamp(32px, 5vw, 64px); display: grid; gap: 56px; }
-  .hero-text { display: grid; gap: 24px; max-width: 900px; }
-  .status { display: inline-flex; align-items: center; gap: 10px; font-size: 0.9rem; color: var(--muted); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; width: fit-content; }
-  .dot { flex-shrink: 0; width: 8px; height: 8px; border-radius: 50%; background: #1fa463; box-shadow: 0 0 0 4px #1fa46322; }
-  .lead { font-size: 1.15rem; max-width: 620px; }
-  .actions { display: flex; gap: 12px; flex-wrap: wrap; }
-  .tools { list-style: none; margin: 0; padding: 20px 0 0; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 12px 40px; color: var(--muted); font-weight: 500; }
-  .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; margin-bottom: 40px; }
-  .head p { margin-top: 12px; max-width: 520px; }
-  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px 32px; }
-  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
-  .steps { list-style: none; margin: 0; padding: 0; display: grid; }
-  .steps > li { display: grid; grid-template-columns: 1fr 1.4fr; gap: 12px 40px; padding: 32px 0; border-top: 1px solid var(--line); }
-  .step-title { display: flex; gap: 16px; align-items: baseline; grid-row: span 2; }
-  .steps ul { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-  .steps ul li { font-size: 0.85rem; padding: 6px 12px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); }
-  @media (max-width: 700px) { .steps > li { grid-template-columns: 1fr; } .step-title { grid-row: auto; } }
-</style>
+<Prototype>
+  <PillHeader />
+  <GlassEdges />
+  <main id="main">
+    <Hero />
+    <SelectedWork />
+    <About />
+    <Play />
+    <Contact />
+  </main>
+  <SiteFooter />
+</Prototype>

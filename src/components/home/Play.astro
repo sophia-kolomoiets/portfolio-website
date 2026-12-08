@@ -1,0 +1,52 @@
+---
+import SectionHead from './SectionHead.astro';
+import Placeholder from './Placeholder.astro';
+const items = [1, 2, 3, 4, 5];
+---
+<section class="play" id="play" aria-labelledby="play-title">
+  <div class="sticky">
+    <div class="wrap"><SectionHead n="03" title="Play" id="play-title" /></div>
+    <div class="viewport">
+      <ul class="track">
+        {items.map((n) => (
+          <li class="tile">
+            <div class="thumb" aria-hidden="true"><span>Experiment {n}</span></div>
+            <p class="t"><Placeholder>Experiment title</Placeholder></p>
+            <p class="d"><Placeholder>One line about what you made and why</Placeholder></p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .play { padding-block: var(--s-8); }
+  .viewport { overflow-x: auto; scrollbar-width: none; padding-inline: var(--gutter); scroll-snap-type: x mandatory; }
+  .track { display: flex; gap: var(--s-5); margin: 0; padding: 0; list-style: none; width: max-content; }
+  .tile { width: clamp(240px, 30vw, 400px); scroll-snap-align: start; }
+  .thumb {
+    aspect-ratio: 4 / 5; border-radius: var(--r-md); background: var(--c-surface);
+    border: 1px dashed var(--c-line); display: grid; place-items: center; color: var(--c-ink-soft); font-size: var(--t-sm);
+    transition: transform var(--d-med) var(--ease-out), background var(--d-med) var(--ease-out);
+  }
+  .tile:nth-child(odd) .thumb { transform: rotate(-1.5deg); }
+  .tile:nth-child(even) .thumb { transform: rotate(1.5deg); }
+  .tile:hover .thumb { transform: rotate(0) translateY(-6px); background: #d6336c10; }
+  .t { margin: var(--s-4) 0 var(--s-1); font-weight: 500; }
+  .d { margin: 0; font-size: var(--t-sm); }
+
+  /*
+    On big screens the section pins in place and the row slides sideways
+    while you keep scrolling down (like the playground on saatvik.space).
+  */
+  @supports (animation-timeline: view()) {
+    @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+      .play { height: 260svh; padding: 0; view-timeline: --play block; }
+      .sticky { position: sticky; top: 0; height: 100svh; display: grid; align-content: center; overflow: clip; }
+      .viewport { overflow: visible; scroll-snap-type: none; }
+      .track { animation-name: across; animation-timing-function: linear; animation-fill-mode: both; animation-duration: auto; animation-timeline: --play; animation-range: contain 0% contain 100%; }
+      @keyframes across { to { transform: translateX(calc(-100% + 100vw - 2 * var(--gutter))); } }
+    }
+  }
+</style>
